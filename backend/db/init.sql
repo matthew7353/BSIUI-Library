@@ -1,4 +1,4 @@
--- BSIUI Library – schemat i dane testowe (Zadanie 06 – SQL Injection)
+-- Biblioteka – schemat i dane testowe (Zadanie 06 – SQL Injection)
 -- Skrypt jest idempotentny: można go uruchomić ponownie, żeby zresetować bazę:
 --   docker exec -i bsiui-library-db psql -U library -d library < backend/db/init.sql
 

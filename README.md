@@ -1,4 +1,4 @@
-# BSIUI Library – demo SQL Injection
+# Biblioteka – demo SQL Injection
 
 Prosty serwis biblioteczny (React + FastAPI + PostgreSQL) do Zadania 06.
 Przełącznik **Tryb bezpieczny** w navbarze przełącza backend między zapytaniami

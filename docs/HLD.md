@@ -1,4 +1,4 @@
-# HLD – BSIUI Library (Zadanie 06 – SQL Injection)
+# HLD – Biblioteka (Zadanie 06 – SQL Injection)
 
 Prosty serwis biblioteczny do demonstracji podatności **SQL Injection** i jej usunięcia.
 Użytkownik może się zalogować oraz przeglądać i wyszukiwać książki. W navbarze jest
@@ -196,10 +196,10 @@ Tryb podatny – navbar podświetlony na czerwono, tryb bezpieczny – na zielon
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ 📚 BSIUI Library     Katalog   Logowanie        Tryb bezpieczny [■■□ OFF] ⚠ │
+│ 📚 Biblioteka        Katalog   Logowanie        Tryb bezpieczny [■■□ OFF] ⚠ │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ 📚 BSIUI Library     Katalog          jan (reader) [Wyloguj]   [□■■ ON ] 🛡 │
+│ 📚 Biblioteka        Katalog          jan (reader) [Wyloguj]   [□■■ ON ] 🛡 │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 

@@ -9,7 +9,7 @@ export default function Navbar() {
 
   return (
     <nav className={`navbar ${safeMode ? 'navbar-safe' : 'navbar-unsafe'}`}>
-      <span className="brand">📚 BSIUI Library</span>
+      <span className="brand">📚 Biblioteka</span>
       <NavLink to="/books">Katalog</NavLink>
       {!user && <NavLink to="/login">Logowanie</NavLink>}
       <span className="spacer" />
