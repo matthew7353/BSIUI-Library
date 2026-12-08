@@ -1,0 +1,65 @@
+:root {
+  --safe: #1f7a3a;
+  --unsafe: #b3261e;
+  --border: #d0d4da;
+  --muted: #5f6670;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1d2125;
+  background: #f5f6f8;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { margin-top: 0; }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
+.muted { color: var(--muted); }
+
+/* Navbar */
+.navbar {
+  display: flex; align-items: center; gap: 20px;
+  padding: 12px 24px; color: #fff; transition: background 0.2s;
+}
+.navbar-safe { background: var(--safe); }
+.navbar-unsafe { background: var(--unsafe); }
+.navbar a { color: #fff; text-decoration: none; opacity: 0.85; }
+.navbar a.active { opacity: 1; font-weight: 600; text-decoration: underline; }
+.brand { font-weight: 700; font-size: 1.1rem; }
+.spacer { flex: 1; }
+.user { display: flex; gap: 8px; align-items: center; }
+.link-button { background: none; border: none; color: #fff; text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+
+/* Przełącznik */
+.toggle { display: flex; flex-direction: row; font-size: 1rem; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle-track { width: 40px; height: 22px; border-radius: 11px; background: rgba(255,255,255,0.35); position: relative; }
+.toggle-thumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.2s; }
+.toggle input:checked + .toggle-track .toggle-thumb { left: 21px; }
+.toggle input:focus-visible + .toggle-track { outline: 2px solid #fff; outline-offset: 2px; }
+.toggle strong { min-width: 52px; }
+
+/* Formularze */
+input, select, button { font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
+button { background: #2b4c7e; color: #fff; border: none; cursor: pointer; }
+button:disabled { opacity: 0.6; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.search-form { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 16px; flex-wrap: wrap; }
+.search-form label:first-child { flex: 1; min-width: 240px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+.login-form { max-width: 380px; margin: 24px auto; display: flex; flex-direction: column; gap: 14px; }
+.success { color: var(--safe); font-weight: 600; margin: 0; }
+
+/* Tabela */
+.book-table { width: 100%; border-collapse: collapse; background: #fff; }
+.book-table th, .book-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.book-table tbody tr { cursor: pointer; }
+.book-table tbody tr:hover { background: #eef2f7; }
+
+.book-details { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-top: 16px; }
+
+/* Błędy i podgląd SQL */
+.error-box { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--unsafe); background: #fdecea; color: var(--unsafe); border-radius: 6px; }
+.error-box pre { margin: 6px 0 0; white-space: pre-wrap; font-size: 0.85rem; }
+.sql-preview { margin-top: 24px; }
+.sql-preview h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--muted); }
+.sql-preview pre { margin: 0; padding: 12px 16px; background: #1e2430; color: #e6edf3; border-radius: 6px; white-space: pre-wrap; word-break: break-word; font-size: 0.85rem; }
