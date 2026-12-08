@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import AttackExamples from './components/AttackExamples.jsx'
 import Navbar from './components/Navbar.jsx'
 import BookDetailsPage from './pages/BookDetailsPage.jsx'
 import BooksPage from './pages/BooksPage.jsx'
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
         </Routes>
       </main>
+      <AttackExamples />
     </>
   )
 }

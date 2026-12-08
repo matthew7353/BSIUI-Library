@@ -63,3 +63,14 @@ label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
 .sql-preview { margin-top: 24px; }
 .sql-preview h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--muted); }
 .sql-preview pre { margin: 0; padding: 12px 16px; background: #1e2430; color: #e6edf3; border-radius: 6px; white-space: pre-wrap; word-break: break-word; font-size: 0.85rem; }
+
+/* Przykładowe ataki */
+.attacks { border-top: 1px solid var(--border); margin-top: 32px; }
+.attacks h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.attacks p { margin: 0 0 12px; font-size: 0.9rem; }
+.attacks-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.9rem; }
+.attacks-table th, .attacks-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.attacks-table td:first-child { white-space: nowrap; }
+.payload { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.payload code { background: #f0f2f5; padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+.copy-button { padding: 3px 8px; font-size: 0.8rem; white-space: nowrap; }
