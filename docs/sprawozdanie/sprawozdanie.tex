@@ -1,0 +1,172 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{polish}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+
+\definecolor{codebg}{HTML}{F3F4F6}
+\definecolor{off}{HTML}{B3261E}
+\definecolor{on}{HTML}{1F7A3A}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  extendedchars=true,
+  literate={ą}{{ą}}1 {ć}{{ć}}1 {ę}{{ę}}1 {ł}{{ł}}1 {ń}{{ń}}1 {ó}{{ó}}1 {ś}{{ś}}1 {ź}{{ź}}1 {ż}{{ż}}1,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codebg},
+  keywordstyle=\color{blue!60!black}\bfseries,
+  stringstyle=\color{red!50!black},
+  commentstyle=\color{gray},
+  columns=fullflexible, keepspaces=true,
+  breaklines=true, showstringspaces=false,
+  aboveskip=4pt, belowskip=8pt,
+}
+
+\newcommand{\payload}[1]{\colorbox{codebg}{\texttt{#1}}}
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]\centering
+    \includegraphics[width=0.78\textwidth]{img/#1}
+    \caption*{#2}
+  \end{figure}}
+\newcommand{\OFF}{\textcolor{off}{\textbf{Tryb podatny (OFF)}}}
+\newcommand{\ON}{\textcolor{on}{\textbf{Tryb bezpieczny (ON)}}}
+
+\usepackage{caption}
+\captionsetup{font=small, skip=2pt}
+
+\title{\textbf{Bezpieczeństwo systemów i usług informatycznych 2}\\[4pt]
+\large Zadanie 06 – SQL Injection}
+\author{Mateusz Kunicki 272468}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section*{Środowisko}
+
+\begin{itemize}
+  \item PostgreSQL 17, skrypt \texttt{backend/db/init.sql}.
+  \item Tabele: \texttt{users}, \texttt{categories}, \texttt{books} (książki 13–16 ukryte).
+  \item Backend: Python + FastAPI. Frontend: React.
+  \item Przełącznik \emph{Tryb bezpieczny} w navbarze wybiera wariant zapytań (\texttt{?safe=true|false}).
+  \item Pod każdym widokiem: faktycznie wykonane zapytanie SQL.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lp{2.6cm}p{8.3cm}l@{}}
+\toprule
+\# & Moduł & Payload & Efekt (OFF) \\
+\midrule
+1 & Logowanie & \texttt{admin' -{}-} & obejście logowania \\
+2 & Wyszukiwarka & \texttt{\%') AND b.category\_id = 5 OR b.is\_hidden = true -{}-} & ukryte rekordy \\
+3 & Wyszukiwarka & \texttt{x') UNION SELECT id, username, password, 0, role FROM users -{}-} & dane z innej tabeli \\
+4 & Szczegóły po ID & \texttt{13 -{}-} & ukryty rekord \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Wnioski}
+\begin{itemize}
+  \item Sklejanie SQL z danymi użytkownika pozwala zmienić logikę zapytania.
+  \item Zapytania parametryzowane i walidacja typów blokują wszystkie 4 scenariusze – payload jest traktowany wyłącznie jako dane.
+\end{itemize}
+
+\newpage
+\section*{1. Obejście logowania}
+Login: \payload{admin' -{}-}, hasło dowolne.
+\shot{01_login_off.png}{\OFF{} – zalogowano jako admin}
+\shot{02_login_on.png}{\ON{} – 401, payload przekazany jako parametr}
+
+\newpage
+\section*{2. Ujawnienie ukrytych rekordów}
+Wyszukiwarka: \payload{\%') AND b.category\_id = 5 OR b.is\_hidden = true -{}-}
+\shot{03_hidden_off.png}{\OFF{} – widoczne ukryte „Zbiory specjalne”}
+\shot{04_hidden_on.png}{\ON{} – brak wyników}
+
+\newpage
+\section*{3. Dane z innej tabeli (UNION)}
+Wyszukiwarka: \payload{x') UNION SELECT id, username, password, 0, role FROM users -{}-}
+\shot{05_union_off.png}{\OFF{} – loginy i hasła użytkowników}
+\shot{06_union_on.png}{\ON{} – brak wyników}
+
+\newpage
+\section*{4. Szczegóły ukrytej książki}
+Adres: \payload{/books/13\%20-{}-}
+\shot{07_id_off.png}{\OFF{} – komentarz ucina warunek \texttt{is\_hidden}}
+\shot{08_id_on.png}{\ON{} – 422, walidacja typu}
+
+\newpage
+\section*{5. Kod przed i po}
+
+\subsection*{Logowanie}
+\textcolor{off}{\textbf{Przed}} (\texttt{repositories/vulnerable.py})
+\begin{lstlisting}
+sql = (
+    "SELECT id, username, role FROM users "
+    f"WHERE username = '{username}' AND password = '{password}'"
+)
+return QueryResult(self._fetch_one(sql), sql)
+\end{lstlisting}
+\textcolor{on}{\textbf{Po}} (\texttt{repositories/secure.py})
+\begin{lstlisting}
+sql = "SELECT id, username, role FROM users WHERE username = %s AND password = %s"
+params = (username, password)
+return QueryResult(self._fetch_one(sql, params), self._display_sql(sql, params))
+\end{lstlisting}
+
+\subsection*{Wyszukiwanie}
+\textcolor{off}{\textbf{Przed}}
+\begin{lstlisting}
+sql = (
+    f"SELECT {BOOK_SUMMARY_COLUMNS} {BOOKS_FROM} "
+    "WHERE b.is_hidden = false "
+    f"AND (b.title ILIKE '%{q}%' OR b.author ILIKE '%{q}%')"
+)
+if category_id:
+    sql += f" AND b.category_id = {category_id}"
+\end{lstlisting}
+\textcolor{on}{\textbf{Po}}
+\begin{lstlisting}
+pattern = f"%{q}%"
+sql = (
+    f"SELECT {BOOK_SUMMARY_COLUMNS} {BOOKS_FROM} "
+    "WHERE b.is_hidden = false "
+    "AND (b.title ILIKE %s OR b.author ILIKE %s)"
+)
+params = (pattern, pattern)
+if category_id:
+    sql += " AND b.category_id = %s"
+    params += (parse_id(category_id, "category_id"),)
+\end{lstlisting}
+
+\subsection*{Szczegóły po ID}
+\textcolor{off}{\textbf{Przed}}
+\begin{lstlisting}
+sql = (
+    f"SELECT {BOOK_DETAIL_COLUMNS} {BOOKS_FROM} "
+    f"WHERE b.id = {book_id} AND b.is_hidden = false"
+)
+\end{lstlisting}
+\textcolor{on}{\textbf{Po}} – zapytanie parametryzowane + walidacja typu (\texttt{validation.py})
+\begin{lstlisting}
+params = (parse_id(book_id, "book_id"),)
+sql = f"SELECT {BOOK_DETAIL_COLUMNS} {BOOKS_FROM} WHERE b.id = %s AND b.is_hidden = false"
+
+def parse_id(value: str, field: str) -> int:
+    if not _DIGITS.fullmatch(value) or not 0 < int(value) <= MAX_ID:
+        raise AppError(422, ...)  # 422 Unprocessable Content
+    return int(value)
+\end{lstlisting}
+
+\end{document}

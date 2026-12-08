@@ -11,3 +11,12 @@ dist/
 # IDE
 .vscode/
 .idea/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
