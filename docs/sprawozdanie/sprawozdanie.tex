@@ -20,14 +20,13 @@
 \lstset{
   language=Python,
   basicstyle=\ttfamily\footnotesize,
-  extendedchars=true,
-  literate={ą}{{ą}}1 {ć}{{ć}}1 {ę}{{ę}}1 {ł}{{ł}}1 {ń}{{ń}}1 {ó}{{ó}}1 {ś}{{ś}}1 {ź}{{ź}}1 {ż}{{ż}}1,
+  escapeinside={(*@}{@*)},
   backgroundcolor=\color{codebg},
   frame=single, rulecolor=\color{codebg},
   keywordstyle=\color{blue!60!black}\bfseries,
   stringstyle=\color{red!50!black},
   commentstyle=\color{gray},
-  columns=fullflexible, keepspaces=true,
+  columns=fixed, keepspaces=true,
   breaklines=true, showstringspaces=false,
   aboveskip=4pt, belowskip=8pt,
 }
@@ -167,6 +166,57 @@ def parse_id(value: str, field: str) -> int:
     if not _DIGITS.fullmatch(value) or not 0 < int(value) <= MAX_ID:
         raise AppError(422, ...)  # 422 Unprocessable Content
     return int(value)
+\end{lstlisting}
+
+\newpage
+\section*{6. Porównanie klas \texttt{VulnerableRepository} i \texttt{SecureRepository}}
+
+Obie klasy dziedziczą po \texttt{LibraryRepository} i mają ten sam interfejs
+(\texttt{find\_user}, \texttt{search\_books}, \texttt{get\_book}). Router wybiera jedną
+z nich na podstawie \texttt{?safe=}, więc kod wyżej się nie zmienia.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}p{4.3cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+Cecha & \textcolor{off}{\texttt{VulnerableRepository}} & \textcolor{on}{\texttt{SecureRepository}} \\
+\midrule
+Budowa zapytania & dane w treści SQL (f-string) & stały SQL + placeholdery \texttt{\%s} \\
+Dane wejściowe & przekazane jako tekst zapytania & przekazane osobno jako parametry \\
+Walidacja ID & brak & \texttt{parse\_id} (liczba całkowita) \\
+Komunikat błędu & pełny błąd z bazy & ogólny „Wystąpił błąd serwera” \\
+Podgląd SQL & gotowy string & szablon \texttt{\%s} + lista parametrów \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Przykład 1 – logowanie}
+\textcolor{off}{\textbf{VulnerableRepository}}
+\begin{lstlisting}
+def find_user(self, username, password):
+    sql = (
+        "SELECT id, username, role FROM users "
+        f"WHERE username = '{username}' AND password = '{password}'"
+    )
+    return QueryResult(self._fetch_one(sql), sql)
+\end{lstlisting}
+\textcolor{on}{\textbf{SecureRepository}}
+\begin{lstlisting}
+def find_user(self, username, password):
+    sql = "SELECT id, username, role FROM users WHERE username = %s AND password = %s"
+    params = (username, password)
+    return QueryResult(self._fetch_one(sql, params), self._display_sql(sql, params))
+\end{lstlisting}
+
+\subsection*{Przykład 2 – obsługa błędu bazy}
+\textcolor{off}{\textbf{VulnerableRepository}} – ujawnia szczegóły (ułatwia atak)
+\begin{lstlisting}
+def _db_error_message(self, exc):
+    return f"(*@{\color{red!50!black}\ttfamily Błąd bazy danych}@*): {exc}"
+\end{lstlisting}
+\textcolor{on}{\textbf{SecureRepository}}
+\begin{lstlisting}
+def _db_error_message(self, exc):
+    return "(*@{\color{red!50!black}\ttfamily Wystąpił błąd serwera}@*)"
 \end{lstlisting}
 
 \end{document}
