@@ -3,7 +3,8 @@
 Prosty serwis biblioteczny (React + FastAPI + PostgreSQL) do Zadania 06.
 Przełącznik **Tryb bezpieczny** w navbarze przełącza backend między zapytaniami
 sklejanymi ze stringów (podatne) a parametryzowanymi (zabezpieczone).
-Projekt opisuje [docs/HLD.md](docs/HLD.md).
+Projekt opisuje [docs/HLD.md](docs/HLD.md), a szczegóły implementacji
+[docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md).
 
 ## Wymagania
 
